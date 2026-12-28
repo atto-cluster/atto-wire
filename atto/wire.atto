@@ -1,0 +1,34 @@
+// atto-wire: Atto contract fixture — NOT_EXECUTED.
+//
+// The org language policy (README.md) names Rust and Atto as the only
+// implementation and testing languages. tests/model.rs carries the Rust
+// contract model; this file mirrors the same rules in Atto. The Atto
+// backend for this repo has not been verified yet, so every case here is
+// NOT_EXECUTED until a backend lands and this file actually runs. Skipped
+// cases never count as passing.
+use namespace wire;
+
+// Positive: a frame is well-formed. The declared body length matches the
+// bytes that follow, and the header size is exact.
+pub fnc frame_wellformed(int declared_len, int actual_len) -> bool {
+  return declared_len == actual_len;
+}
+
+// Negative: an oversized payload is rejected. A body beyond the maximum
+// is refused at decode, never truncated and never accepted.
+pub fnc payload_within_limit(int payload_len, int max_payload) -> bool {
+  return payload_len <= max_payload;
+}
+
+// Negative: an unknown version is rejected. A frame with a version this
+// peer does not speak is an error, not a best-effort decode.
+pub fnc version_known(int version, int supported) -> bool {
+  return version == supported;
+}
+
+// Positive: only Send carries a payload. Every other kind has an empty
+// body — the encoding is canonical, one shape per kind.
+pub fnc only_send_carries_payload(int kind_is_send, int body_empty) -> bool {
+  if kind_is_send == 1; do return true; fi
+  return body_empty == 1;
+}
